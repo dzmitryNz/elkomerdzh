@@ -59,9 +59,9 @@ button.slot:hover{background:rgba(228,243,255,.12)}
 .btn.primary{background:var(--mandarin);border-color:var(--mandarin);color:#2a1200;font-weight:700}
 .coll h2{font-family:var(--f-display);font-weight:600;font-size:15px;margin:4px 0 8px;letter-spacing:.02em}
 .coll h2 small{font-family:var(--f-body);font-weight:400;color:var(--ice-dim);font-size:13px;margin-left:6px}
-#coll{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#coll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .cc{background:var(--cell);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
-.cc svg{width:48px;height:48px}
+.cc svg{width:100%;max-width:48px;height:auto;aspect-ratio:1}
 .cc.locked svg{filter:brightness(0);opacity:.35}
 .cc span{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
 .cc i{font-style:normal;font-size:10px;color:var(--ice-dim);font-variant-numeric:tabular-nums}
@@ -124,8 +124,8 @@ button.slot:hover{background:rgba(228,243,255,.12)}
 
 <script>
 (()=>{
-const N=6, MAX=9, BOOM=-1;
-const VAL=[1,5,20,60,180,500,1500,4000,10000,30000];
+const N=6, MAX=10, BOOM=-1;
+const VAL=[1,5,20,60,180,500,1500,4000,6700,10000,30000];
 
 /* ---------- texts ---------- */
 const I18N={
@@ -138,7 +138,7 @@ const I18N={
     boom:"Хлапушка",missT:"Пшык!",missX:"Хлапушка не трапіла. Кідай яе на занятую клетку",
     saluteT:"САЛЮТ!",saluteX:"Тры Ёлкі-2026: +50 000",newChar:"Новы персанаж: ",chain:"Ланцужок ×",
     holdEmpty:"Кішэня пустая. Адкласці фігурку",inHold:"У кішэні: ",holdTitle:"Адкласці фігурку або дастаць адкладзеную",nowTitle:"Гэтую фігурку ты ставіш зараз",
-    ch:[["Сняжынка","З яе ўсё пачынаецца"],["Бабл-ці","Бабл-ці ў навагодняй шапцы"],["Матча-жаба","Чыліць у кубку матчы"],["Дубай-шакалад","З фісташкай і хрустам"],["Аксолатль-геймер","Яшчэ адна катка — і спаць"],["Капі","Капібара. Чыліць пры любым раскладзе"],["Мандарына Ракетына","Мандарын з ракетамі і ў красоўках"],["Еці-брэлок","Рэдкі з блайнд-бокса"],["Аўра-пінгвін","+1000 аўры. Дыджэй на ёлцы"],["Ёлка-2026","Галоўная ёлка года"]]},
+    ch:[["Сняжынка","З яе ўсё пачынаецца"],["Бабл-ці","Бабл-ці ў навагодняй шапцы"],["Матча-жаба","Чыліць у кубку матчы"],["Дубай-шакалад","З фісташкай і хрустам"],["Аксолатль-геймер","Яшчэ адна катка — і спаць"],["Капі","Капібара. Чыліць пры любым раскладзе"],["Мандарына Ракетына","Мандарын з ракетамі і ў красоўках"],["Еці-брэлок","Рэдкі з блайнд-бокса"],["Шэсць-Сем","6-7! Рукі ўверх-уніз"],["Аўра-пінгвін","+1000 аўры. Дыджэй на ёлцы"],["Ёлка-2026","Галоўная ёлка года"]]},
   uk:{loc:"uk-UA",doc:"Ялинкомердж",title:'Ялинко<span>мердж</span>',
     tag:"Став фігурки на поле. Три однакові поруч перетворюються на нового персонажа. Мета — Ялинка-2026.",
     score:"Очки",best:"Рекорд",now:"Зараз",hold:"Кишеня",newGame:"Нова гра",sound:"Звук",on:"увімк",off:"вимк",
@@ -148,7 +148,7 @@ const I18N={
     boom:"Хлопавка",missT:"Пшик!",missX:"Хлопавка не влучила. Кидай її на зайняту клітинку",
     saluteT:"САЛЮТ!",saluteX:"Три Ялинки-2026: +50 000",newChar:"Новий персонаж: ",chain:"Ланцюжок ×",
     holdEmpty:"Кишеня порожня. Відкласти фігурку",inHold:"У кишені: ",holdTitle:"Відкласти фігурку або дістати відкладену",nowTitle:"Цю фігурку ти ставиш зараз",
-    ch:[["Сніжинка","З неї все починається"],["Бабл-ті","Бабл-ті в новорічній шапці"],["Матча-жабка","Чилить у чашці матчі"],["Дубай-шоколад","З фісташкою та хрустом"],["Аксолотль-геймер","Ще одна катка — і спати"],["Капі","Капібара. Чилить за будь-якого розкладу"],["Мандарина Ракетина","Мандарин з ракетами та в кросівках"],["Єті-брелок","Рідкісний з блайнд-боксу"],["Аура-пінгвін","+1000 аури. Діджей на ялинці"],["Ялинка-2026","Головна ялинка року"]]},
+    ch:[["Сніжинка","З неї все починається"],["Бабл-ті","Бабл-ті в новорічній шапці"],["Матча-жабка","Чилить у чашці матчі"],["Дубай-шоколад","З фісташкою та хрустом"],["Аксолотль-геймер","Ще одна катка — і спати"],["Капі","Капібара. Чилить за будь-якого розкладу"],["Мандарина Ракетина","Мандарин з ракетами та в кросівках"],["Єті-брелок","Рідкісний з блайнд-боксу"],["Шість-Сім","6-7! Руки вгору-вниз"],["Аура-пінгвін","+1000 аури. Діджей на ялинці"],["Ялинка-2026","Головна ялинка року"]]},
   en:{loc:"en-US",doc:"Merry Merge",title:'Merry<span>Merge</span>',
     tag:"Place pieces on the board. Three of a kind side by side turn into a new character. Goal: Tree 2026.",
     score:"Score",best:"Best",now:"Now",hold:"Pocket",newGame:"New game",sound:"Sound",on:"on",off:"off",
@@ -158,7 +158,7 @@ const I18N={
     boom:"Popper",missT:"Pfft!",missX:"The popper missed. Throw it at a filled cell",
     saluteT:"FIREWORKS!",saluteX:"Three Trees 2026: +50,000",newChar:"New character: ",chain:"Chain ×",
     holdEmpty:"Pocket is empty. Save this piece",inHold:"In the pocket: ",holdTitle:"Save a piece or take the saved one",nowTitle:"You place this piece now",
-    ch:[["Snowflake","Where it all starts"],["Bubble Tea","Bubble tea in a Santa hat"],["Matcha Frog","Chilling in a matcha cup"],["Dubai Choco","Pistachio and crunch"],["Gamer Axolotl","One more match, then bed"],["Kapi","A capybara. Calm in any chaos"],["Mandarino Rocketino","A mandarin with rockets and sneakers"],["Yeti Charm","The rare one from the blind box"],["Aura Penguin","+1000 aura. DJ at the party"],["Tree 2026","The main tree of the year"]]}
+    ch:[["Snowflake","Where it all starts"],["Bubble Tea","Bubble tea in a Santa hat"],["Matcha Frog","Chilling in a matcha cup"],["Dubai Choco","Pistachio and crunch"],["Gamer Axolotl","One more match, then bed"],["Kapi","A capybara. Calm in any chaos"],["Mandarino Rocketino","A mandarin with rockets and sneakers"],["Yeti Charm","The rare one from the blind box"],["Six-Seven","6-7! Hands up, hands down"],["Aura Penguin","+1000 aura. DJ at the party"],["Tree 2026","The main tree of the year"]]}
 };
 
 /* ---------- art ---------- */
@@ -190,9 +190,11 @@ const ART=[
   ()=>`${shadow}<path d="M17 72 q5 16 10 0z M73 72 q5 16 10 0z" fill="#ffd25a"/><path d="M19 72 q3 9 6 0z M75 72 q3 9 6 0z" fill="#ff5a1f"/><rect x="16" y="44" width="12" height="29" rx="5" fill="#cfd8e6"/><rect x="72" y="44" width="12" height="29" rx="5" fill="#cfd8e6"/><path d="M16 49 q6 -15 12 0z M72 49 q6 -15 12 0z" fill="#e8304f"/><rect x="38" y="70" width="4" height="12" fill="#e8700c"/><rect x="58" y="70" width="4" height="12" fill="#e8700c"/><circle cx="50" cy="50" r="26" fill="#ff9124" stroke="#e8700c" stroke-width="3"/><ellipse cx="39" cy="36" rx="6" ry="4" fill="#ffc27a"/><rect x="48" y="18" width="4" height="9" rx="2" fill="#6b4a2b"/><path d="M51 24 q10 -13 21 -7 q-8 11 -21 7z" fill="#2fbf71"/>${eyes(50,50,9,4)}<path d="M36 41 l9 3 M64 41 l-9 3" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${grin(50,58,8)}<path d="M29 82 h15 q5 0 5 5 v2 h-22 v-2 q0 -5 2 -5z M56 82 h15 q2 0 2 5 v2 h-22 v-2 q0 -5 5 -5z" fill="#fff"/><path d="M31 86 h14 M55 86 h14" stroke="#22e1c8" stroke-width="2"/>`,
   /* 7 yeti blind-box charm */
   ()=>`${shadow}<circle cx="50" cy="10" r="6" fill="none" stroke="#c9d3e3" stroke-width="3"/><rect x="48" y="15" width="4" height="9" rx="1" fill="#c9d3e3"/><path d="M28 42 L22 12 L42 30Z M72 42 L78 12 L58 30Z" fill="#b9a6ff"/><path d="M29 36 L26 19 L37 30Z M71 36 L74 19 L63 30Z" fill="#ff9ec7"/><ellipse cx="50" cy="83" rx="17" ry="9" fill="#b9a6ff"/><circle cx="50" cy="50" r="27" fill="#b9a6ff" stroke="#b9a6ff" stroke-width="7" stroke-dasharray="0.5 6" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="19" ry="16" fill="#f1eaff"/>${eyes(50,50,8,4.4)}${grin(50,59,11)}<path d="M33 74 h34" stroke="#22e1c8" stroke-width="6" stroke-linecap="round"/>`,
-  /* 8 aura penguin */
+  /* 8 six-seven */
+  ()=>`${shadow}<path d="M14 20 q4 -4 8 0 M12 26 q5 -4 10 0 M78 70 q4 4 8 0 M78 76 q5 4 10 0" stroke="#ffd25a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 58 L22 34 M64 58 L78 64" stroke="#4dd9b0" stroke-width="8" stroke-linecap="round"/><circle cx="21" cy="31" r="7" fill="#4dd9b0"/><circle cx="80" cy="64" r="7" fill="#4dd9b0"/><text x="10" y="13" font-family="Unbounded,Rubik,sans-serif" font-weight="800" font-size="13" fill="#ffd25a">6</text><text x="84" y="92" font-family="Unbounded,Rubik,sans-serif" font-weight="800" font-size="13" fill="#ffd25a">7</text><rect x="31" y="50" width="38" height="38" rx="10" fill="#7b5cff"/><path d="M31 56 h38" stroke="#fff" stroke-width="2.5"/><text x="50" y="80" text-anchor="middle" font-family="Unbounded,Rubik,sans-serif" font-weight="800" font-size="17" fill="#fff">67</text><circle cx="50" cy="33" r="18" fill="#4dd9b0"/>${eyes(50,30,7,3.6)}${blush(50,37,13)}<ellipse cx="50" cy="41" rx="4" ry="4.6" fill="${INK}"/><path d="M38 17 q12 -8 24 0" stroke="#e8304f" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  /* 9 aura penguin */
   ()=>`<defs><radialGradient id="au"><stop offset="0" stop-color="#a07bff" stop-opacity=".7"/><stop offset="1" stop-color="#a07bff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="54" r="46" fill="url(#au)"/>${shadow}<ellipse cx="50" cy="58" rx="26" ry="32" fill="#1f2640"/><ellipse cx="50" cy="64" rx="17" ry="23" fill="#f6f8ff"/><path d="M44 50 L56 50 L50 57Z" fill="#ff9d2e"/>${shades(50,42)}<path d="M33 62 A17 10 0 0 0 67 62" stroke="#22e1c8" stroke-width="4" fill="none"/><rect x="29" y="58" width="8" height="11" rx="4" fill="#22e1c8"/><rect x="63" y="58" width="8" height="11" rx="4" fill="#22e1c8"/><path d="M38 72 q12 9 24 0" stroke="#ffd25a" stroke-width="3" fill="none"/><circle cx="50" cy="77" r="3.4" fill="#ffd25a"/><path d="M27 82 h10 M63 82 h10" stroke="#ff9d2e" stroke-width="5" stroke-linecap="round"/><text x="50" y="15" text-anchor="middle" font-family="Rubik,system-ui,sans-serif" font-weight="700" font-size="11" fill="#ffd25a">+1000</text>`,
-  /* 9 tree 2026 */
+  /* 10 tree 2026 */
   ()=>`<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="48" fill="url(#gl)"/>${shadow}<path d="M36 84 h12 q4 0 4 4 v1 h-18 v-1 q0 -4 2 -4z M52 84 h12 q2 0 2 4 v1 h-18 v-1 q0 -4 4 -4z" fill="#fff"/><path d="M50 18 L70 42 H30Z M50 31 L76 62 H24Z M50 48 L85 84 H15Z" fill="#17a874" stroke="#0f7d56" stroke-width="3" stroke-linejoin="round"/><polygon points="${starPts(50,15,11,4.6)}" fill="#ffd25a" stroke="#e0a800" stroke-width="1.5"/>${shades(50,64)}${grin(50,72,7)}<circle cx="40" cy="40" r="3" fill="#ff3d7f"/><circle cx="60" cy="38" r="3" fill="#7fd9ff"/><circle cx="34" cy="56" r="3" fill="#ffd25a"/><circle cx="67" cy="55" r="3" fill="#ff3d7f"/><circle cx="24" cy="80" r="3.4" fill="#7fd9ff"/><circle cx="76" cy="80" r="3.4" fill="#ffd25a"/>`
 ];
 const ART_BOOM=()=>`${shadow}<g transform="rotate(-18 50 58)"><rect x="34" y="34" width="32" height="52" rx="7" fill="#ff3d7f"/><path d="M34 47 h32 M34 60 h32 M34 73 h32" stroke="#ffd25a" stroke-width="5"/></g><path d="M44 28 l-6 -12 M52 26 l2 -14 M59 29 l9 -9" stroke="#ffd25a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="18" r="3" fill="#7fd9ff"/><circle cx="72" cy="15" r="3" fill="#1fbf8f"/><rect x="58" y="8" width="5" height="5" fill="#ff8a1f" transform="rotate(20 60 10)"/>`;
@@ -239,7 +241,7 @@ function newGame(){
 /* ---------- dom ---------- */
 const $=id=>document.getElementById(id);
 const els={board:$("board"),score:$("score"),best:$("best"),cur:$("cur"),hold:$("hold"),coll:$("coll"),collCount:$("collCount"),toast:$("toast"),over:$("over"),holdBtn:$("holdBtn")};
-let best=load("em_best",0), found=new Set(load("em_found",[0,1])), soundOn=false;
+let best=load("em_best",0), found=new Set(load("em_found2",[0,1])), soundOn=false;
 const cells=[];
 for(let i=0;i<N*N;i++){const c=document.createElement("button");c.type="button";c.className="cell";
   c.addEventListener("click",()=>place(i));
@@ -297,7 +299,7 @@ function place(i){
   steps.forEach((st,k)=>{
     if(st.salute){gained+=50000;toast(MAX,t.saluteT,t.saluteX);return}
     const nl=st.from+1;gained+=VAL[nl]*(st.cells.length>3?2:1)*(k+1);
-    if(!found.has(nl)){found.add(nl);save("em_found",[...found]);toast(nl,t.newChar+t.ch[nl][0],t.ch[nl][1])}
+    if(!found.has(nl)){found.add(nl);save("em_found2",[...found]);toast(nl,t.newChar+t.ch[nl][0],t.ch[nl][1])}
   });
   S.score+=gained;
   sfx(steps.length?"merge":"place",steps.length);
