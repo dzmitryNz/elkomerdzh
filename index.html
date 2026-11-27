@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="be">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>Ёлкомёрдж</title>
+<title>Ёлкамёрдж</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap">
@@ -24,9 +24,13 @@ body{background:var(--night);color:var(--ice);font-family:var(--f-body);font-siz
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
   padding-block:18px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,8vw,40px);margin:0;letter-spacing:-.01em;line-height:1}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,7.5vw,38px);margin:0;letter-spacing:-.01em;line-height:1}
 h1 span{color:var(--mandarin)}
-.tag{margin:6px 0 0;color:var(--ice-dim);line-height:1.4;text-wrap:balance}
+.langs{display:flex;background:var(--cell);border:1px solid var(--cell-line);border-radius:999px;padding:3px;gap:2px}
+.langs button{font:700 12px var(--f-body);letter-spacing:.06em;color:var(--ice-dim);background:transparent;border:0;border-radius:999px;padding:6px 10px;cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--mandarin);color:#2a1200}
+.tag{margin:0;color:var(--ice-dim);line-height:1.4;text-wrap:balance}
 .hud{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:stretch}
 .stat,.slot{background:var(--cell);border:1px solid var(--cell-line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ice-dim)}
@@ -57,14 +61,14 @@ button.slot:hover{background:rgba(228,243,255,.12)}
 .coll h2 small{font-family:var(--f-body);font-weight:400;color:var(--ice-dim);font-size:13px;margin-left:6px}
 #coll{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cc{background:var(--cell);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
-.cc svg{width:44px;height:44px}
+.cc svg{width:48px;height:48px}
 .cc.locked svg{filter:brightness(0);opacity:.35}
 .cc span{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
 .cc i{font-style:normal;font-size:10px;color:var(--ice-dim);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;
   background:var(--ice);color:var(--night);border-radius:16px;padding:10px 16px;display:flex;gap:10px;align-items:center;
   box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:calc(100% - 32px);font-weight:500}
-.toast svg{width:44px;height:44px;flex:none}
+.toast svg{width:48px;height:48px;flex:none}
 .toast b{font-family:var(--f-display);font-size:14px;display:block}
 .over{position:fixed;inset:0;z-index:6;background:rgba(5,10,24,.78);display:grid;place-items:center;padding:16px}
 .over .card{background:var(--night-2);border:1px solid var(--cell-line);border-radius:22px;padding:24px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -81,53 +85,81 @@ button.slot:hover{background:rgba(228,243,255,.12)}
 
 <canvas id="snow" aria-hidden="true"></canvas>
 <main class="wrap">
-  <header>
-    <h1>Ёлко<span>мёрдж</span></h1>
-    <p class="tag">Ставь фигурки на поле. Три одинаковых рядом превращаются в нового персонажа. Цель — Ёлка-2026.</p>
-  </header>
-  <section class="hud">
-    <div class="stat"><span class="lbl">Очки</span><b id="score">0</b></div>
-    <div class="stat"><span class="lbl">Рекорд</span><b id="best">0</b></div>
-    <div class="slot now" title="Эту фигурку ты ставишь сейчас"><span class="lbl">Сейчас</span><div id="cur" class="piece"></div></div>
-    <button class="slot" id="holdBtn" type="button" title="Отложить фигурку или достать отложенную"><span class="lbl">Карман</span><div id="hold" class="piece"></div></button>
-  </section>
-  <div class="board" id="board" role="grid" aria-label="Игровое поле 6 на 6"></div>
-  <div class="row-actions">
-    <button class="btn" id="restart" type="button">Новая игра</button>
-    <button class="btn" id="sound" type="button">Звук: выкл</button>
+  <div class="head">
+    <h1 id="title">Ёлка<span>мёрдж</span></h1>
+    <div class="langs" role="group" id="langs">
+      <button type="button" data-lang="be">BE</button>
+      <button type="button" data-lang="uk">UA</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
   </div>
-  <p class="rules"><b>Как играть.</b> Тапни по пустой клетке, чтобы поставить фигурку. 3+ одинаковых, касающихся сторонами, сливаются в следующего персонажа — цепочки дают множитель. <b>Карман</b> откладывает фигурку на потом. <b>Хлопушка</b> убирает любую занятую клетку. Три Ёлки-2026 вместе — салют и +50 000. Поле заполнено — игра окончена.</p>
+  <p class="tag" data-t="tag"></p>
+  <section class="hud">
+    <div class="stat"><span class="lbl" data-t="score"></span><b id="score">0</b></div>
+    <div class="stat"><span class="lbl" data-t="best"></span><b id="best">0</b></div>
+    <div class="slot now" id="nowBox"><span class="lbl" data-t="now"></span><div id="cur" class="piece"></div></div>
+    <button class="slot" id="holdBtn" type="button"><span class="lbl" data-t="hold"></span><div id="hold" class="piece"></div></button>
+  </section>
+  <div class="board" id="board" role="grid"></div>
+  <div class="row-actions">
+    <button class="btn" id="restart" type="button" data-t="newGame"></button>
+    <button class="btn" id="sound" type="button"></button>
+  </div>
+  <p class="rules" data-t="rules"></p>
   <section class="coll">
-    <h2>Коллекция <small id="collCount"></small></h2>
+    <h2><span data-t="coll"></span> <small id="collCount"></small></h2>
     <div id="coll"></div>
   </section>
 </main>
 <div id="toast" class="toast" hidden></div>
 <div id="over" class="over" hidden>
   <div class="card">
-    <h3>Поле заполнено</h3>
-    <p>Твой счёт</p>
+    <h3 data-t="overT"></h3>
+    <p data-t="yourScore"></p>
     <div class="big" id="finalScore">0</div>
     <p id="finalBest"></p>
-    <button class="btn primary" id="again" type="button">Играть ещё</button>
+    <button class="btn primary" id="again" type="button" data-t="again"></button>
   </div>
 </div>
 
 <script>
 (()=>{
 const N=6, MAX=9, BOOM=-1;
-const CH=[
-  {n:"Снежинка",v:1,d:"С неё всё начинается"},
-  {n:"Снежок",v:5,d:"Мягкий и круглый"},
-  {n:"Манди",v:20,d:"Мандаринка с новогодним вайбом"},
-  {n:"Пряня",v:60,d:"Пряник, который не даст себя съесть"},
-  {n:"Пинги",v:180,d:"Пингвин в худи и наушниках"},
-  {n:"Капи",v:500,d:"Капибара. Чилит при любом раскладе"},
-  {n:"Котёлка",v:1500,d:"Наполовину кот, наполовину ёлка"},
-  {n:"DJ Снеговик",v:4000,d:"Ставит треки на ёлке"},
-  {n:"Морозыч",v:10000,d:"Дед Мороз в лучшей форме"},
-  {n:"Ёлка-2026",v:30000,d:"Главная ёлка года"}
-];
+const VAL=[1,5,20,60,180,500,1500,4000,10000,30000];
+
+/* ---------- texts ---------- */
+const I18N={
+  be:{loc:"be-BY",doc:"Ёлкамёрдж",title:'Ёлка<span>мёрдж</span>',
+    tag:"Стаў фігуркі на поле. Тры аднолькавыя побач ператвараюцца ў новага персанажа. Мэта — Ёлка-2026.",
+    score:"Ачкі",best:"Рэкорд",now:"Зараз",hold:"Кішэня",newGame:"Новая гульня",sound:"Гук",on:"укл",off:"выкл",
+    rules:"<b>Як гуляць.</b> Націсні на пустую клетку, каб паставіць фігурку. 3+ аднолькавыя, што датыкаюцца бакамі, зліваюцца ў наступнага персанажа, а ланцужкі даюць множнік. <b>Кішэня</b> адкладае фігурку на потым. <b>Хлапушка</b> прыбірае любую занятую клетку. Тры Ёлкі-2026 разам — салют і +50 000. Поле запоўнена — гульня скончана.",
+    coll:"Калекцыя",of:"з",empty:"Пустая клетка",board:"Гульнявое поле 6 на 6",langs:"Мова",
+    overT:"Поле запоўнена",yourScore:"Твой лік",newRec:"Новы рэкорд!",rec:"Рэкорд: ",again:"Гуляць яшчэ",
+    boom:"Хлапушка",missT:"Пшык!",missX:"Хлапушка не трапіла. Кідай яе на занятую клетку",
+    saluteT:"САЛЮТ!",saluteX:"Тры Ёлкі-2026: +50 000",newChar:"Новы персанаж: ",chain:"Ланцужок ×",
+    holdEmpty:"Кішэня пустая. Адкласці фігурку",inHold:"У кішэні: ",holdTitle:"Адкласці фігурку або дастаць адкладзеную",nowTitle:"Гэтую фігурку ты ставіш зараз",
+    ch:[["Сняжынка","З яе ўсё пачынаецца"],["Бабл-ці","Бабл-ці ў навагодняй шапцы"],["Матча-жаба","Чыліць у кубку матчы"],["Дубай-шакалад","З фісташкай і хрустам"],["Аксолатль-геймер","Яшчэ адна катка — і спаць"],["Капі","Капібара. Чыліць пры любым раскладзе"],["Мандарына Ракетына","Мандарын з ракетамі і ў красоўках"],["Еці-брэлок","Рэдкі з блайнд-бокса"],["Аўра-пінгвін","+1000 аўры. Дыджэй на ёлцы"],["Ёлка-2026","Галоўная ёлка года"]]},
+  uk:{loc:"uk-UA",doc:"Ялинкомердж",title:'Ялинко<span>мердж</span>',
+    tag:"Став фігурки на поле. Три однакові поруч перетворюються на нового персонажа. Мета — Ялинка-2026.",
+    score:"Очки",best:"Рекорд",now:"Зараз",hold:"Кишеня",newGame:"Нова гра",sound:"Звук",on:"увімк",off:"вимк",
+    rules:"<b>Як грати.</b> Натисни на порожню клітинку, щоб поставити фігурку. 3+ однакові, що торкаються сторонами, зливаються в наступного персонажа, а ланцюжки дають множник. <b>Кишеня</b> відкладає фігурку на потім. <b>Хлопавка</b> прибирає будь-яку зайняту клітинку. Три Ялинки-2026 разом — салют і +50 000. Поле заповнене — гру закінчено.",
+    coll:"Колекція",of:"з",empty:"Порожня клітинка",board:"Ігрове поле 6 на 6",langs:"Мова",
+    overT:"Поле заповнене",yourScore:"Твій рахунок",newRec:"Новий рекорд!",rec:"Рекорд: ",again:"Грати ще",
+    boom:"Хлопавка",missT:"Пшик!",missX:"Хлопавка не влучила. Кидай її на зайняту клітинку",
+    saluteT:"САЛЮТ!",saluteX:"Три Ялинки-2026: +50 000",newChar:"Новий персонаж: ",chain:"Ланцюжок ×",
+    holdEmpty:"Кишеня порожня. Відкласти фігурку",inHold:"У кишені: ",holdTitle:"Відкласти фігурку або дістати відкладену",nowTitle:"Цю фігурку ти ставиш зараз",
+    ch:[["Сніжинка","З неї все починається"],["Бабл-ті","Бабл-ті в новорічній шапці"],["Матча-жабка","Чилить у чашці матчі"],["Дубай-шоколад","З фісташкою та хрустом"],["Аксолотль-геймер","Ще одна катка — і спати"],["Капі","Капібара. Чилить за будь-якого розкладу"],["Мандарина Ракетина","Мандарин з ракетами та в кросівках"],["Єті-брелок","Рідкісний з блайнд-боксу"],["Аура-пінгвін","+1000 аури. Діджей на ялинці"],["Ялинка-2026","Головна ялинка року"]]},
+  en:{loc:"en-US",doc:"Merry Merge",title:'Merry<span>Merge</span>',
+    tag:"Place pieces on the board. Three of a kind side by side turn into a new character. Goal: Tree 2026.",
+    score:"Score",best:"Best",now:"Now",hold:"Pocket",newGame:"New game",sound:"Sound",on:"on",off:"off",
+    rules:"<b>How to play.</b> Tap an empty cell to place a piece. 3+ matching pieces that touch by their sides merge into the next character, and chains multiply points. The <b>Pocket</b> keeps a piece for later. The <b>Popper</b> clears any filled cell. Three Trees 2026 together give fireworks and +50,000. When the board is full, the game is over.",
+    coll:"Collection",of:"of",empty:"Empty cell",board:"Game board, 6 by 6",langs:"Language",
+    overT:"The board is full",yourScore:"Your score",newRec:"New best score!",rec:"Best: ",again:"Play again",
+    boom:"Popper",missT:"Pfft!",missX:"The popper missed. Throw it at a filled cell",
+    saluteT:"FIREWORKS!",saluteX:"Three Trees 2026: +50,000",newChar:"New character: ",chain:"Chain ×",
+    holdEmpty:"Pocket is empty. Save this piece",inHold:"In the pocket: ",holdTitle:"Save a piece or take the saved one",nowTitle:"You place this piece now",
+    ch:[["Snowflake","Where it all starts"],["Bubble Tea","Bubble tea in a Santa hat"],["Matcha Frog","Chilling in a matcha cup"],["Dubai Choco","Pistachio and crunch"],["Gamer Axolotl","One more match, then bed"],["Kapi","A capybara. Calm in any chaos"],["Mandarino Rocketino","A mandarin with rockets and sneakers"],["Yeti Charm","The rare one from the blind box"],["Aura Penguin","+1000 aura. DJ at the party"],["Tree 2026","The main tree of the year"]]}
+};
 
 /* ---------- art ---------- */
 const INK="#1b1530";
@@ -135,29 +167,45 @@ const eyes=(cx,cy,d=9,r=4.2)=>`<ellipse cx="${cx-d}" cy="${cy}" rx="${r}" ry="${
 const smile=(cx,cy,w=6)=>`<path d="M${cx-w} ${cy} Q${cx} ${cy+w*.9} ${cx+w} ${cy}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
 const blush=(cx,cy,d=17)=>`<ellipse cx="${cx-d}" cy="${cy}" rx="5" ry="3" fill="#ff7aa8" opacity=".6"/><ellipse cx="${cx+d}" cy="${cy}" rx="5" ry="3" fill="#ff7aa8" opacity=".6"/>`;
 const face=(cx,cy,s=1)=>eyes(cx,cy,9*s,4.2*s)+blush(cx,cy+7*s,16*s)+smile(cx,cy+7*s,5*s);
+const grin=(cx,cy,w)=>{let t="";for(let x=cx-w+2;x<=cx+w-6;x+=4)t+=`M${x} ${cy} l2 3.4 l2 -3.4 `;return `<path d="M${cx-w} ${cy} Q${cx} ${cy+w*1.15} ${cx+w} ${cy}Z" fill="${INK}"/><path d="${t}" fill="#fff"/>`};
 const shades=(cx,cy)=>`<rect x="${cx-19}" y="${cy-6}" width="16" height="10" rx="4" fill="#111"/><rect x="${cx+3}" y="${cy-6}" width="16" height="10" rx="4" fill="#111"/><rect x="${cx-3}" y="${cy-3}" width="6" height="2.5" fill="#111"/><rect x="${cx-16}" y="${cy-4}" width="5" height="2" fill="#7fd9ff"/><rect x="${cx+6}" y="${cy-4}" width="5" height="2" fill="#7fd9ff"/>`;
 const shadow=`<ellipse cx="50" cy="91" rx="26" ry="5" fill="#000" opacity=".28"/>`;
 const starPts=(cx,cy,R,r)=>Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r:R;return (cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)}).join(" ");
+const santa=(x,y,s=1,rot=-14)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M-14 0 Q-4 -22 14 -16 Q8 -10 14 0Z" fill="#e8304f"/><circle cx="14" cy="-16" r="4" fill="#fff"/><rect x="-16" y="-3" width="32" height="7" rx="3.5" fill="#fff"/></g>`;
 
 const ART=[
+  /* 0 snowflake */
   ()=>`${shadow}<g stroke="#bfe3ff" stroke-width="6" stroke-linecap="round">${[0,60,120].map(a=>`<line x1="50" y1="12" x2="50" y2="88" transform="rotate(${a} 50 50)"/>`).join("")}</g><g stroke="#bfe3ff" stroke-width="4" stroke-linecap="round" fill="none">${[0,60,120,180,240,300].map(a=>`<path d="M42 21 L50 29 L58 21" transform="rotate(${a} 50 50)"/>`).join("")}</g><circle cx="50" cy="50" r="18" fill="#f2f9ff"/>${face(50,47,.7)}`,
-  ()=>`${shadow}<circle cx="50" cy="55" r="32" fill="#f4fbff" stroke="#cfe6fb" stroke-width="3"/><ellipse cx="37" cy="37" rx="8" ry="5" fill="#fff"/>${face(50,53)}`,
-  ()=>`${shadow}<circle cx="50" cy="57" r="31" fill="#ff9124" stroke="#e8700c" stroke-width="3"/><ellipse cx="37" cy="42" rx="7" ry="4.5" fill="#ffc27a"/><rect x="48" y="20" width="4" height="10" rx="2" fill="#6b4a2b"/><path d="M51 27 q10-14 22-8 q-8 12-22 8z" fill="#2fbf71"/>${face(50,57)}`,
-  ()=>`${shadow}<g fill="#c9783a"><circle cx="50" cy="29" r="17"/><rect x="33" y="40" width="34" height="38" rx="14"/><rect x="17" y="45" width="66" height="13" rx="6.5"/><rect x="34" y="68" width="13" height="22" rx="6.5"/><rect x="53" y="68" width="13" height="22" rx="6.5"/></g><path d="M21 51 h6 M73 51 h6 M37 85 h7 M56 85 h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42 42 l8 4 l8 -4 v8 l-8 -4 l-8 4z" fill="#ff3d7f"/><circle cx="50" cy="58" r="3" fill="#fff"/><circle cx="50" cy="67" r="3" fill="#fff"/>${eyes(50,27,7,3.4)}${blush(50,33,11)}${smile(50,34,5)}`,
-  ()=>`${shadow}<ellipse cx="50" cy="58" rx="29" ry="32" fill="#7b5cff"/><ellipse cx="50" cy="51" rx="21" ry="21" fill="#1f2640"/><ellipse cx="50" cy="55" rx="15" ry="14" fill="#f6f8ff"/><path d="M44 60 L56 60 L50 67Z" fill="#ff9d2e"/>${eyes(50,52,7,3.4)}<path d="M44 74 l-2 12 M56 74 l2 12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M38 84 h24" stroke="#5a3fe0" stroke-width="3" stroke-linecap="round"/><path d="M23 48 A27 28 0 0 1 77 48" stroke="#ff3d7f" stroke-width="5" fill="none"/><rect x="16" y="42" width="12" height="19" rx="6" fill="#ff3d7f"/><rect x="72" y="42" width="12" height="19" rx="6" fill="#ff3d7f"/>`,
+  /* 1 bubble tea */
+  ()=>`${shadow}<path d="M27 36 L73 36 L66 88 Q50 93 34 88Z" fill="#f2c39e"/><path d="M30 60 L70 60" stroke="#fff" stroke-width="2" opacity=".5"/>${[[38,82],[46,85],[54,85],[62,82],[42,77],[50,79],[58,77]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#3b2416"/>`).join("")}<rect x="56" y="6" width="7" height="34" rx="3.5" fill="#22e1c8" transform="rotate(14 60 22)"/><path d="M28 33 Q50 16 72 33Z" fill="#fff" opacity=".92"/><rect x="24" y="31" width="52" height="8" rx="4" fill="#fff"/>${santa(40,28,.9)}${face(50,56)}`,
+  /* 2 matcha frog */
+  ()=>`${shadow}<path d="M74 60 q16 0 16 12 q0 12 -16 12" stroke="#f6f1e7" stroke-width="6" fill="none"/><circle cx="37" cy="30" r="9" fill="#5fbf4a"/><circle cx="61" cy="30" r="9" fill="#5fbf4a"/><ellipse cx="49" cy="46" rx="25" ry="16" fill="#5fbf4a"/><circle cx="37" cy="30" r="5.5" fill="#fff"/><circle cx="61" cy="30" r="5.5" fill="#fff"/><circle cx="38" cy="31" r="3" fill="${INK}"/><circle cx="62" cy="31" r="3" fill="${INK}"/>${blush(49,46,15)}${smile(49,45,7)}<rect x="20" y="54" width="58" height="35" rx="12" fill="#f6f1e7"/><path d="M20 56 h58" stroke="#7cc36a" stroke-width="5"/><path d="M42 72 q7 -9 14 0 q-7 9 -14 0z" fill="#7cc36a"/><path d="M49 66 v12" stroke="#f6f1e7" stroke-width="1.5"/>`,
+  /* 3 dubai chocolate */
+  ()=>`${shadow}<rect x="22" y="38" width="56" height="50" rx="8" fill="#5a3320"/><path d="M22 34 L30 26 L38 33 L46 24 L54 32 L62 25 L70 32 L78 26 L78 44 L22 44Z" fill="#9ccf5a"/><path d="M27 36 l4 -3 M36 38 l5 -2 M47 35 l3 -4 M57 37 l5 -3 M67 36 l4 -3 M31 41 l5 -1 M52 41 l5 -2 M70 41 l4 -2" stroke="#d8f0a0" stroke-width="1.6" stroke-linecap="round"/><path d="M22 44 h56" stroke="#3f2215" stroke-width="2"/><path d="M50 44 v32 M22 62 h56" stroke="#3f2215" stroke-width="2" opacity=".6"/><path d="M22 74 h56 v8 q0 6 -6 6 h-44 q-6 0 -6 -6z" fill="#e0b341"/><path d="M30 74 l4 14 M44 74 l4 14 M58 74 l4 14" stroke="#f5d77a" stroke-width="2"/>${eyes(50,54,9,4)}${blush(50,61,17)}${grin(50,62,8)}`,
+  /* 4 gamer axolotl */
+  ()=>`${shadow}${[[24,40,-35],[18,53,0],[24,66,35],[76,40,35],[82,53,0],[76,66,-35]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="4.5" fill="#ff5f9e" transform="rotate(${r} ${x} ${y})"/>`).join("")}<ellipse cx="50" cy="82" rx="18" ry="8" fill="#ffadc9"/><ellipse cx="50" cy="56" rx="29" ry="24" fill="#ffc2d8"/>${eyes(50,54,13,3.6)}${blush(50,62,19)}${smile(50,62,8)}<path d="M23 50 A27 26 0 0 1 77 50" stroke="#24243a" stroke-width="5" fill="none"/><rect x="17" y="44" width="11" height="17" rx="5" fill="#24243a"/><rect x="72" y="44" width="11" height="17" rx="5" fill="#24243a"/><circle cx="22.5" cy="52.5" r="2.4" fill="#4dff9a"/><circle cx="77.5" cy="52.5" r="2.4" fill="#4dff9a"/><path d="M22 60 q2 12 16 10" stroke="#24243a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="39" cy="70" r="3" fill="#24243a"/>`,
+  /* 5 capybara */
   ()=>`${shadow}<rect x="14" y="52" width="72" height="36" rx="18" fill="#a46e43"/><ellipse cx="27" cy="33" rx="6" ry="5" fill="#8c5a33"/><ellipse cx="73" cy="33" rx="6" ry="5" fill="#8c5a33"/><rect x="22" y="30" width="56" height="42" rx="21" fill="#b67d4e"/><rect x="31" y="50" width="38" height="20" rx="10" fill="#8c5a33"/><ellipse cx="44" cy="58" rx="2.6" ry="1.8" fill="#2b1a10"/><ellipse cx="56" cy="58" rx="2.6" ry="1.8" fill="#2b1a10"/><path d="M33 44 q5 -5 10 0 M57 44 q5 -5 10 0" stroke="#2b1a10" stroke-width="2.8" fill="none" stroke-linecap="round"/>${blush(50,50,22)}<path d="M20 74 h60" stroke="#e8304f" stroke-width="7" stroke-linecap="round"/><rect x="62" y="74" width="8" height="12" rx="3" fill="#e8304f"/><circle cx="50" cy="22" r="10" fill="#ff9124"/><path d="M50 13 q6 -7 12 -3 q-5 6 -12 3z" fill="#2fbf71"/>`,
-  ()=>`${shadow}<path d="M35 40 L37 17 L50 29Z M65 40 L63 17 L50 29Z" fill="#1fae7d" stroke="#178a63" stroke-width="3" stroke-linejoin="round"/><path d="M50 25 Q61 25 67 39 L85 82 Q50 93 15 82 L33 39 Q39 25 50 25Z" fill="#1fae7d" stroke="#178a63" stroke-width="3" stroke-linejoin="round"/><path d="M22 70 Q50 82 78 68" stroke="#ffd25a" stroke-width="2.5" fill="none" stroke-dasharray="2 4" stroke-linecap="round"/>${face(50,48)}<path d="M30 54 h-10 M30 58 l-9 3 M70 54 h10 M70 58 l9 3" stroke="#0f6e4c" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="78" r="5" fill="#ff3d7f"/><circle cx="50" cy="83" r="5" fill="#ffd25a"/><circle cx="70" cy="77" r="5" fill="#7fd9ff"/>`,
-  ()=>`${shadow}<circle cx="50" cy="70" r="22" fill="#f4fbff" stroke="#cfe6fb" stroke-width="3"/><circle cx="50" cy="38" r="20" fill="#f4fbff" stroke="#cfe6fb" stroke-width="3"/><path d="M50 42 l13 3 l-13 3z" fill="#ff8a1f"/>${shades(50,35)}<path d="M43 51 q7 5 14 0" stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M27 37 A23 25 0 0 1 73 37" stroke="#22e1c8" stroke-width="5" fill="none"/><rect x="22" y="31" width="10" height="17" rx="5" fill="#22e1c8"/><rect x="68" y="31" width="10" height="17" rx="5" fill="#22e1c8"/><path d="M33 57 h34" stroke="#ff3d7f" stroke-width="6" stroke-linecap="round"/><rect x="58" y="57" width="7" height="15" rx="3" fill="#ff3d7f"/><circle cx="50" cy="69" r="3" fill="${INK}"/><circle cx="50" cy="79" r="3" fill="${INK}"/>`,
-  ()=>`${shadow}<path d="M17 91 Q19 52 50 50 Q81 52 83 91Z" fill="#d9283d"/><path d="M26 29 Q46 2 76 14 Q66 18 74 29Z" fill="#d9283d"/><circle cx="76" cy="14" r="5" fill="#fff"/><rect x="23" y="26" width="54" height="9" rx="4.5" fill="#fff"/><circle cx="50" cy="45" r="17" fill="#ffd6b8"/><path d="M30 47 Q30 86 50 88 Q70 86 70 47 Q62 61 50 61 Q38 61 30 47Z" fill="#fff"/><path d="M39 57 q11 -7 22 0 q-11 4 -22 0z" fill="#eef3ff"/>${shades(50,43)}<circle cx="50" cy="51" r="4" fill="#ff9aa6"/><path d="M36 84 q14 7 28 0" stroke="#ffd25a" stroke-width="3" fill="none"/>`,
-  ()=>`<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="48" fill="url(#gl)"/>${shadow}<rect x="44" y="82" width="12" height="10" rx="2" fill="#7a4a26"/><path d="M50 18 L70 42 H30Z M50 31 L76 62 H24Z M50 48 L85 85 H15Z" fill="#17a874" stroke="#0f7d56" stroke-width="3" stroke-linejoin="round"/><polygon points="${starPts(50,15,11,4.6)}" fill="#ffd25a" stroke="#e0a800" stroke-width="1.5"/>${face(50,66,.9)}<circle cx="40" cy="40" r="3" fill="#ff3d7f"/><circle cx="60" cy="38" r="3" fill="#7fd9ff"/><circle cx="34" cy="56" r="3" fill="#ffd25a"/><circle cx="67" cy="55" r="3" fill="#ff3d7f"/><circle cx="24" cy="80" r="3.4" fill="#7fd9ff"/><circle cx="76" cy="80" r="3.4" fill="#ffd25a"/>`
+  /* 6 mandarino rocketino */
+  ()=>`${shadow}<path d="M17 72 q5 16 10 0z M73 72 q5 16 10 0z" fill="#ffd25a"/><path d="M19 72 q3 9 6 0z M75 72 q3 9 6 0z" fill="#ff5a1f"/><rect x="16" y="44" width="12" height="29" rx="5" fill="#cfd8e6"/><rect x="72" y="44" width="12" height="29" rx="5" fill="#cfd8e6"/><path d="M16 49 q6 -15 12 0z M72 49 q6 -15 12 0z" fill="#e8304f"/><rect x="38" y="70" width="4" height="12" fill="#e8700c"/><rect x="58" y="70" width="4" height="12" fill="#e8700c"/><circle cx="50" cy="50" r="26" fill="#ff9124" stroke="#e8700c" stroke-width="3"/><ellipse cx="39" cy="36" rx="6" ry="4" fill="#ffc27a"/><rect x="48" y="18" width="4" height="9" rx="2" fill="#6b4a2b"/><path d="M51 24 q10 -13 21 -7 q-8 11 -21 7z" fill="#2fbf71"/>${eyes(50,50,9,4)}<path d="M36 41 l9 3 M64 41 l-9 3" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${grin(50,58,8)}<path d="M29 82 h15 q5 0 5 5 v2 h-22 v-2 q0 -5 2 -5z M56 82 h15 q2 0 2 5 v2 h-22 v-2 q0 -5 5 -5z" fill="#fff"/><path d="M31 86 h14 M55 86 h14" stroke="#22e1c8" stroke-width="2"/>`,
+  /* 7 yeti blind-box charm */
+  ()=>`${shadow}<circle cx="50" cy="10" r="6" fill="none" stroke="#c9d3e3" stroke-width="3"/><rect x="48" y="15" width="4" height="9" rx="1" fill="#c9d3e3"/><path d="M28 42 L22 12 L42 30Z M72 42 L78 12 L58 30Z" fill="#b9a6ff"/><path d="M29 36 L26 19 L37 30Z M71 36 L74 19 L63 30Z" fill="#ff9ec7"/><ellipse cx="50" cy="83" rx="17" ry="9" fill="#b9a6ff"/><circle cx="50" cy="50" r="27" fill="#b9a6ff" stroke="#b9a6ff" stroke-width="7" stroke-dasharray="0.5 6" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="19" ry="16" fill="#f1eaff"/>${eyes(50,50,8,4.4)}${grin(50,59,11)}<path d="M33 74 h34" stroke="#22e1c8" stroke-width="6" stroke-linecap="round"/>`,
+  /* 8 aura penguin */
+  ()=>`<defs><radialGradient id="au"><stop offset="0" stop-color="#a07bff" stop-opacity=".7"/><stop offset="1" stop-color="#a07bff" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="54" r="46" fill="url(#au)"/>${shadow}<ellipse cx="50" cy="58" rx="26" ry="32" fill="#1f2640"/><ellipse cx="50" cy="64" rx="17" ry="23" fill="#f6f8ff"/><path d="M44 50 L56 50 L50 57Z" fill="#ff9d2e"/>${shades(50,42)}<path d="M33 62 A17 10 0 0 0 67 62" stroke="#22e1c8" stroke-width="4" fill="none"/><rect x="29" y="58" width="8" height="11" rx="4" fill="#22e1c8"/><rect x="63" y="58" width="8" height="11" rx="4" fill="#22e1c8"/><path d="M38 72 q12 9 24 0" stroke="#ffd25a" stroke-width="3" fill="none"/><circle cx="50" cy="77" r="3.4" fill="#ffd25a"/><path d="M27 82 h10 M63 82 h10" stroke="#ff9d2e" stroke-width="5" stroke-linecap="round"/><text x="50" y="15" text-anchor="middle" font-family="Rubik,system-ui,sans-serif" font-weight="700" font-size="11" fill="#ffd25a">+1000</text>`,
+  /* 9 tree 2026 */
+  ()=>`<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffd25a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="48" fill="url(#gl)"/>${shadow}<path d="M36 84 h12 q4 0 4 4 v1 h-18 v-1 q0 -4 2 -4z M52 84 h12 q2 0 2 4 v1 h-18 v-1 q0 -4 4 -4z" fill="#fff"/><path d="M50 18 L70 42 H30Z M50 31 L76 62 H24Z M50 48 L85 84 H15Z" fill="#17a874" stroke="#0f7d56" stroke-width="3" stroke-linejoin="round"/><polygon points="${starPts(50,15,11,4.6)}" fill="#ffd25a" stroke="#e0a800" stroke-width="1.5"/>${shades(50,64)}${grin(50,72,7)}<circle cx="40" cy="40" r="3" fill="#ff3d7f"/><circle cx="60" cy="38" r="3" fill="#7fd9ff"/><circle cx="34" cy="56" r="3" fill="#ffd25a"/><circle cx="67" cy="55" r="3" fill="#ff3d7f"/><circle cx="24" cy="80" r="3.4" fill="#7fd9ff"/><circle cx="76" cy="80" r="3.4" fill="#ffd25a"/>`
 ];
 const ART_BOOM=()=>`${shadow}<g transform="rotate(-18 50 58)"><rect x="34" y="34" width="32" height="52" rx="7" fill="#ff3d7f"/><path d="M34 47 h32 M34 60 h32 M34 73 h32" stroke="#ffd25a" stroke-width="5"/></g><path d="M44 28 l-6 -12 M52 26 l2 -14 M59 29 l9 -9" stroke="#ffd25a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="18" r="3" fill="#7fd9ff"/><circle cx="72" cy="15" r="3" fill="#1fbf8f"/><rect x="58" y="8" width="5" height="5" fill="#ff8a1f" transform="rotate(20 60 10)"/>`;
 const svg=(l,cls="")=>`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${l===BOOM?ART_BOOM():ART[l]()}</svg>`;
-const nameOf=l=>l===BOOM?"Хлопушка":CH[l].n;
 
 /* ---------- storage ---------- */
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let lang=load("em_lang","be"); if(!I18N[lang])lang="be";
+const T=()=>I18N[lang];
+const nameOf=l=>l===BOOM?T().boom:T().ch[l][0];
+const fmt=n=>n.toLocaleString(T().loc);
 
 /* ---------- logic ---------- */
 function group(b,i){
@@ -191,26 +239,39 @@ function newGame(){
 /* ---------- dom ---------- */
 const $=id=>document.getElementById(id);
 const els={board:$("board"),score:$("score"),best:$("best"),cur:$("cur"),hold:$("hold"),coll:$("coll"),collCount:$("collCount"),toast:$("toast"),over:$("over"),holdBtn:$("holdBtn")};
-let best=load("em_best",0), found=new Set(load("em_found",[0,1]));
+let best=load("em_best",0), found=new Set(load("em_found",[0,1])), soundOn=false;
 const cells=[];
-for(let i=0;i<N*N;i++){const c=document.createElement("button");c.type="button";c.className="cell";c.dataset.i=i;
+for(let i=0;i<N*N;i++){const c=document.createElement("button");c.type="button";c.className="cell";
   c.addEventListener("click",()=>place(i));
   c.addEventListener("mouseenter",()=>preview(i));c.addEventListener("focus",()=>preview(i));
   els.board.appendChild(c);cells.push(c)}
 els.board.addEventListener("mouseleave",()=>render());
 
+function applyLang(){
+  const t=T();
+  document.documentElement.lang=lang;document.title=t.doc;
+  $("title").innerHTML=t.title;
+  document.querySelectorAll("[data-t]").forEach(el=>{el.innerHTML=t[el.dataset.t]});
+  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("langs").setAttribute("aria-label",t.langs);
+  els.board.setAttribute("aria-label",t.board);
+  $("nowBox").title=t.nowTitle;els.holdBtn.title=t.holdTitle;
+  $("sound").textContent=t.sound+": "+(soundOn?t.on:t.off);
+  if(S){render();if(S.over)fillOver()}
+}
 function render(fx){
+  const t=T();
   S.board.forEach((l,i)=>{const c=cells[i];c.className="cell";c.innerHTML=l==null?"":svg(l);
-    c.setAttribute("aria-label",l==null?"Пустая клетка":nameOf(l))});
+    c.setAttribute("aria-label",l==null?t.empty:nameOf(l))});
   if(fx){for(const i of fx.pop||[]){const c=cells[i];void c.offsetWidth;c.classList.add("pop")}
     for(const i of fx.burst||[]){cells[i].classList.add("burst")}}
-  els.score.textContent=S.score.toLocaleString("ru-RU");
-  els.best.textContent=Math.max(best,S.score).toLocaleString("ru-RU");
-  els.cur.innerHTML=svg(S.cur);els.cur.parentElement.title="Сейчас: "+nameOf(S.cur);
+  els.score.textContent=fmt(S.score);
+  els.best.textContent=fmt(Math.max(best,S.score));
+  els.cur.innerHTML=svg(S.cur);
   els.hold.innerHTML=S.hold==null?"":svg(S.hold);
-  els.holdBtn.setAttribute("aria-label",S.hold==null?"Карман пуст — отложить фигурку":"В кармане: "+nameOf(S.hold));
-  els.coll.innerHTML=CH.map((c,l)=>{const ok=found.has(l);return `<div class="cc${ok?"":" locked"}">${svg(l)}<span>${ok?c.n:"???"}</span><i>${c.v.toLocaleString("ru-RU")}</i></div>`}).join("");
-  els.collCount.textContent=`${found.size} из ${CH.length}`;
+  els.holdBtn.setAttribute("aria-label",S.hold==null?t.holdEmpty:t.inHold+nameOf(S.hold));
+  els.coll.innerHTML=t.ch.map((c,l)=>{const ok=found.has(l);return `<div class="cc${ok?"":" locked"}" title="${ok?c[1]:""}">${svg(l)}<span>${ok?c[0]:"???"}</span><i>${fmt(VAL[l])}</i></div>`}).join("");
+  els.collCount.textContent=`${found.size} ${t.of} ${VAL.length}`;
 }
 function preview(i){
   if(S.over)return;render();
@@ -223,9 +284,9 @@ function preview(i){
 }
 function place(i){
   if(S.over)return;
-  const b=S.board;
+  const b=S.board,t=T();
   if(S.cur===BOOM){
-    if(b[i]==null){toast(null,"Пшик!","Хлопушка сработала мимо — кидай её на занятую клетку");}
+    if(b[i]==null){toast(null,t.missT,t.missX);}
     else{b[i]=null;sfx("boom");render({burst:[i]});}
     return next();
   }
@@ -234,14 +295,14 @@ function place(i){
   const steps=resolve(b,i);
   let gained=0;
   steps.forEach((st,k)=>{
-    if(st.salute){gained+=50000;toast(MAX,"САЛЮТ!","Три Ёлки-2026 — +50 000");return}
-    const nl=st.from+1;gained+=CH[nl].v*(st.cells.length>3?2:1)*(k+1);
-    if(!found.has(nl)){found.add(nl);save("em_found",[...found]);toast(nl,"Новый персонаж: "+CH[nl].n,CH[nl].d)}
+    if(st.salute){gained+=50000;toast(MAX,t.saluteT,t.saluteX);return}
+    const nl=st.from+1;gained+=VAL[nl]*(st.cells.length>3?2:1)*(k+1);
+    if(!found.has(nl)){found.add(nl);save("em_found",[...found]);toast(nl,t.newChar+t.ch[nl][0],t.ch[nl][1])}
   });
   S.score+=gained;
   sfx(steps.length?"merge":"place",steps.length);
   render({pop:[i],burst:steps.length?[i]:[]});
-  if(steps.length>1&&!steps.some(s=>s.salute)&&els.toast.hidden)toast(b[i],`Цепочка ×${steps.length}`,`+${gained.toLocaleString("ru-RU")}`);
+  if(steps.length>1&&!steps.some(s=>s.salute)&&els.toast.hidden)toast(b[i],t.chain+steps.length,"+"+fmt(gained));
   next();
 }
 function next(){
@@ -256,11 +317,11 @@ function swapHold(){
   if(S.hold==null){S.hold=S.cur;S.cur=spawn()}else{[S.hold,S.cur]=[S.cur,S.hold]}
   sfx("place");render();
 }
-function gameOver(){
-  S.over=true;$("finalScore").textContent=S.score.toLocaleString("ru-RU");
-  $("finalBest").textContent=S.score>=best?"Новый рекорд!":"Рекорд: "+best.toLocaleString("ru-RU");
-  els.over.hidden=false;$("again").focus();
+function fillOver(){
+  const t=T();$("finalScore").textContent=fmt(S.score);
+  $("finalBest").textContent=S.score>=best?t.newRec:t.rec+fmt(best);
 }
+function gameOver(){S.over=true;fillOver();els.over.hidden=false;$("again").focus()}
 let tt;
 function toast(l,title,text){
   els.toast.innerHTML=(l==null?"":svg(l))+`<div><b>${title}</b>${text}</div>`;
@@ -268,7 +329,7 @@ function toast(l,title,text){
 }
 
 /* ---------- sound ---------- */
-let ac=null,soundOn=false;
+let ac=null;
 function sfx(kind,n=1){
   if(!soundOn||!ac)return;const t=ac.currentTime;
   const notes=kind==="merge"?[523,659,784,1047].slice(0,Math.min(4,1+n)):kind==="boom"?[180,90]:[440];
@@ -276,10 +337,12 @@ function sfx(kind,n=1){
     o.frequency.value=f;g.gain.setValueAtTime(.0001,t+k*.07);g.gain.exponentialRampToValueAtTime(.15,t+k*.07+.01);
     g.gain.exponentialRampToValueAtTime(.0001,t+k*.07+.18);o.connect(g).connect(ac.destination);o.start(t+k*.07);o.stop(t+k*.07+.2)});
 }
-$("sound").addEventListener("click",e=>{
-  soundOn=!soundOn;e.currentTarget.textContent="Звук: "+(soundOn?"вкл":"выкл");
+$("sound").addEventListener("click",()=>{
+  soundOn=!soundOn;
   if(soundOn&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(err){soundOn=false}}
+  applyLang();
 });
+document.querySelectorAll("#langs button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.lang;save("em_lang",lang);applyLang()}));
 els.holdBtn.addEventListener("click",swapHold);
 $("restart").addEventListener("click",newGame);
 $("again").addEventListener("click",newGame);
@@ -295,6 +358,7 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches){size();addEventListe
 
 /* ---------- boot ---------- */
 function start(data){
+  applyLang();
   if(data&&data.S&&Array.isArray(data.S.board)){S=data.S;render();if(S.over)gameOver()}else newGame();
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
